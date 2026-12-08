@@ -11,21 +11,24 @@ android {
         applicationId = "com.AntiSplitN.vip"
         minSdk = 24
         targetSdk = 35
-        versionCode = 236
-        versionName = "2.3.6"
-        ndk { abiFilters += listOf("arm64-v8a") }
+        versionCode = 237
+        versionName = "2.3.7"
+        ndk { abiFilters += "arm64-v8a" }
     }
     signingConfigs {
-        create("distribution") {
-            storeFile = file(System.getenv("RELEASE_KEYSTORE") ?: "${System.getProperty("user.home")}/.antisplit/release.p12")
-            storePassword = System.getenv("RELEASE_PASSWORD")
-            keyAlias = "release"
-            keyPassword = storePassword
+        create("release") {
+            storeFile = System.getenv("KEYSTORE_PATH")?.let { file(it) }
+            storePassword = System.getenv("KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("KEY_ALIAS")
+            keyPassword = System.getenv("KEY_PASSWORD")
+            enableV1Signing = true
+            enableV2Signing = true
+            enableV3Signing = true
         }
     }
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("distribution")
+            signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

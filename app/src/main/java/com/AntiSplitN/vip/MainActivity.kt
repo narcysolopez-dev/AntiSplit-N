@@ -34,6 +34,7 @@ private const val mime = "application/vnd.android.package-archive"
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        SignatureVerifier.enforce(this)
         val session = ViewModelProvider(this)[Session::class.java]
         setContent {
             val mode = session.options.theme

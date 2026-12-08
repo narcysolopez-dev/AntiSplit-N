@@ -1,2 +1,3 @@
+-dontobfuscate
 -keep class com.android.apksig.** { *; }
 -keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
