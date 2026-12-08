@@ -40,7 +40,8 @@ jobs:
         run: |
           apk=AntiSplit-N-v2.3.7.apk
           cp app/build/outputs/apk/release/app-release.apk "$apk"
-          report=$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$apk")
+          report=$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --min-sdk-version 23 --verbose --print-certs "$apk")
+          printf '%s\n' "$report"
           expected=66ea4a891ee3b23368dc74baca0e76e6fad82105a0b1b69067a27c1a026fe8b9
           actual=$(sed -nE 's/^Signer #[0-9]+ certificate SHA-256 digest: (.*)$/\1/p' <<< "$report")
           if [[ "${actual,,}" != "$expected" ]]; then
