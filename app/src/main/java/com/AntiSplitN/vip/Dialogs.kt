@@ -33,7 +33,7 @@ fun SettingsDialog(s: Session, close: () -> Unit) {
             Column(Modifier.fillMaxWidth().heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.66f).dp).padding(24.dp)) {
                 Text(stringResource(R.string.settings), style = MaterialTheme.typography.headlineSmall)
                 Column(Modifier.weight(1f, fill = false).padding(top = 12.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Theme", color = MaterialTheme.colorScheme.secondary)
+                    Text("Theme", color = MaterialTheme.colorScheme.primary)
                     Row(Modifier.fillMaxWidth(),horizontalArrangement = Arrangement.Center) {
                         val icons = listOf(Icons.Filled.LightMode, Icons.Filled.DarkMode, Icons.Filled.NightlightRound, Icons.Filled.BrightnessAuto)
                         val names = listOf(stringResource(R.string.light), stringResource(R.string.dark), "AMOLED Black", stringResource(R.string.system))
@@ -56,9 +56,9 @@ fun SettingsDialog(s: Session, close: () -> Unit) {
                     SelectMenu(stringResource(R.string.save_method),listOf(R.string.ask,R.string.downloads),o.save) { s.update(o.copy(save = it)) }
                     SelectMenu("Select compression level", listOf(R.string.default_level,R.string.none,R.string.normal,R.string.maximum),o.compression) { s.update(o.copy(compression = it)) }
                     OutlinedTextField(o.suffix,{ s.update(o.copy(suffix = it)) },Modifier.fillMaxWidth(),singleLine = true,label = { Text(stringResource(R.string.suffix)) })
-                    listOf("Language","About").forEach { title -> OutlinedButton(colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.secondary), onClick = { sub = title }, modifier = Modifier.fillMaxWidth()) { Text(title) } }
+                    listOf("Language","About").forEach { title -> OutlinedButton(colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary), onClick = { sub = title }, modifier = Modifier.fillMaxWidth()) { Text(title) } }
                 }
-                TextButton(colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.secondary), onClick = close, modifier = Modifier.align(Alignment.End).padding(top = 12.dp)) { Text(stringResource(R.string.close)) }
+                TextButton(colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.primary), onClick = close, modifier = Modifier.align(Alignment.End).padding(top = 12.dp)) { Text(stringResource(R.string.close)) }
             }
         }
     }
@@ -72,17 +72,16 @@ fun SettingsDialog(s: Session, close: () -> Unit) {
                     Text(name,Modifier.padding(start = 12.dp))
                 }
             } }
-        },confirmButton = { TextButton(colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.secondary), onClick = { sub = "" }) { Text(stringResource(R.string.close)) } })
+        },confirmButton = { TextButton(colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.primary), onClick = { sub = "" }) { Text(stringResource(R.string.close)) } })
     }
     if (sub == "About") AlertDialog(onDismissRequest = { sub = "" },title = { Text("AntiSplit N") },
         text = {
             Column {
                 Text(BuildConfig.VERSION_NAME)
-                Text(BuildConfig.APPLICATION_ID)
                 Text("By. Narc Lopez")
             }
         },
-        confirmButton = { TextButton(colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.secondary), onClick = { sub = "" }) { Text(stringResource(R.string.close)) } })
+        confirmButton = { TextButton(colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.primary), onClick = { sub = "" }) { Text(stringResource(R.string.close)) } })
 }
 
 @Composable
@@ -128,7 +127,7 @@ fun InstalledDialog(onDismiss: () -> Unit, select: (ApplicationInfo) -> Unit) {
                 }
             } }
         }
-    },confirmButton = { TextButton(colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.secondary), onClick = onDismiss) { Text(stringResource(R.string.close)) } })
+    },confirmButton = { TextButton(colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.primary), onClick = onDismiss) { Text(stringResource(R.string.close)) } })
 }
 
 @Composable
@@ -143,6 +142,6 @@ fun PartsDialog(s: Session) {
                 Text(p.label)
             }
         } }
-    },confirmButton = { TextButton(colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.secondary), enabled = s.selected.count { it.split == null } == 1,onClick = s::combine) { Text(stringResource(R.string.merge)) } },
-        dismissButton = { TextButton(colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.secondary), onClick = s::cancel) { Text(stringResource(R.string.close)) } })
+    },confirmButton = { TextButton(colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.primary), enabled = s.selected.count { it.split == null } == 1,onClick = s::combine) { Text(stringResource(R.string.merge)) } },
+        dismissButton = { TextButton(colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.primary), onClick = s::cancel) { Text(stringResource(R.string.close)) } })
 }

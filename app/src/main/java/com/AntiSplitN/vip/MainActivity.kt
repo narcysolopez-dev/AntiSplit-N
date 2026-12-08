@@ -46,7 +46,7 @@ class MainActivity : AppCompatActivity() {
                 darkColorScheme(
                     primary = purple, onPrimary = Color.White, surfaceTint = purple,
                     primaryContainer = Color(0xFF531281), onPrimaryContainer = Color(0xFFF0DBFF),
-                    secondary = Color(0xFFDCB6FF), secondaryContainer = Color(0xFF513663),
+                    secondary = purple, secondaryContainer = Color(0xFF513663),
                     onSecondaryContainer = Color(0xFFF0DBFF), inversePrimary = purple,
                     background = background, surface = background
                 )
@@ -54,7 +54,7 @@ class MainActivity : AppCompatActivity() {
                 lightColorScheme(
                     primary = purple, onPrimary = Color.White, surfaceTint = purple,
                     primaryContainer = Color(0xFFF0DBFF), onPrimaryContainer = Color(0xFF30004F),
-                    secondary = Color(0xFF901CEF), secondaryContainer = Color(0xFFF0DBFF),
+                    secondary = purple, secondaryContainer = Color(0xFFF0DBFF),
                     onSecondaryContainer = Color(0xFF30004F), inversePrimary = Color(0xFFDCB6FF),
                     background = Color(0xFFFDFBFF), surface = Color(0xFFFDFBFF),
                     surfaceContainer = Color(0xFFEEEAF5), surfaceContainerLow = Color(0xFFF6F4FC),
@@ -107,8 +107,8 @@ class MainActivity : AppCompatActivity() {
                 Surface(shape = RoundedCornerShape(24.dp), color = colors.surfaceContainerLow, shadowElevation = 1.dp) {
                     Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         Text(stringResource(R.string.intro))
-                        Button(onClick = { open.launch(arrayOf("*/*")) }, enabled = !s.busy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.pick)) }
-                        OutlinedButton(colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.secondary), onClick = { apps = true }, enabled = !s.busy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.installed)) }
+                        Button(colors = ButtonDefaults.buttonColors(containerColor = colors.primary, contentColor = colors.onPrimary), onClick = { open.launch(arrayOf("*/*")) }, enabled = !s.busy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.pick)) }
+                        OutlinedButton(colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary), onClick = { apps = true }, enabled = !s.busy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.installed)) }
                     }
                 }
                 if (s.busy) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
@@ -125,8 +125,8 @@ class MainActivity : AppCompatActivity() {
         if (apps) InstalledDialog(onDismiss = { apps = false }) { apps = false; s.installed(it) }
         if (s.parts.isNotEmpty()) PartsDialog(s)
         s.error?.let { AlertDialog(onDismissRequest = { s.error = null },title = { Text(stringResource(R.string.error)) },
-            text = { Text(it) }, confirmButton = { TextButton(colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.secondary), onClick = { s.error = null }) { Text(stringResource(R.string.close)) } }) }
+            text = { Text(it) }, confirmButton = { TextButton(colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.primary), onClick = { s.error = null }) { Text(stringResource(R.string.close)) } }) }
         release?.let { tag -> AlertDialog(onDismissRequest = { release = null }, title = { Text(stringResource(R.string.update)) },text = { Text(tag) },
-            confirmButton = { TextButton(colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.secondary), onClick = { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(latestReleaseUrl))); release = null }) { Text(stringResource(R.string.open_release)) } }) }
+            confirmButton = { TextButton(colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.primary), onClick = { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(latestReleaseUrl))); release = null }) { Text(stringResource(R.string.open_release)) } }) }
     }
 }

@@ -11,7 +11,7 @@ android {
         applicationId = "com.AntiSplitN.vip"
         minSdk = 24
         targetSdk = 35
-        versionCode = 238
+        versionCode = 239
         versionName = "2.3.7"
         ndk { abiFilters += "arm64-v8a" }
     }
