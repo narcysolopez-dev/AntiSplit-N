@@ -36,12 +36,12 @@ jobs:
       - run: ./gradlew assembleRelease
       - name: Verificar y nombrar APK
         run: |
-          cp app/build/outputs/apk/release/app-release.apk AntiSplit-N-v2.3.5.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose AntiSplit-N-v2.3.5.apk
-          stat -c '%s bytes' AntiSplit-N-v2.3.5.apk
+          cp app/build/outputs/apk/release/app-release.apk AntiSplit-N-v2.3.6.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose AntiSplit-N-v2.3.6.apk
+          stat -c '%s bytes' AntiSplit-N-v2.3.6.apk
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.3.5-build-${{ github.run_number }}
+          tag_name: v2.3.6-build-${{ github.run_number }}
           target_commitish: ${{ github.sha }}
-          files: AntiSplit-N-v2.3.5.apk
+          files: AntiSplit-N-v2.3.6.apk
           fail_on_unmatched_files: true

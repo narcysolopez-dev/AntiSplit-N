@@ -1,13 +1,14 @@
 package com.AntiSplitN.vip
 
 import android.Manifest
-import android.content.*
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.provider.Settings
 import android.widget.Toast
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -25,8 +26,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.*
-import androidx.core.content.FileProvider
-import androidx.core.view.WindowCompat
 import androidx.lifecycle.ViewModelProvider
 import kotlinx.coroutines.launch
 
@@ -45,11 +44,11 @@ class MainActivity : AppCompatActivity() {
             else lightColorScheme(primary = Color(0xff4657ae), background = Color(0xfffdfbff),
                 surface = Color(0xfffdfbff), surfaceContainer = Color(0xffeeeaf5),
                 surfaceContainerLow = Color(0xfff6f4fc), surfaceContainerHigh = Color(0xffece8f3))
-            SideEffect {
-                WindowCompat.getInsetsController(window, window.decorView).apply {
-                    isAppearanceLightStatusBars = !dark
-                    isAppearanceLightNavigationBars = !dark
-                }
+            LaunchedEffect(dark) {
+                val transparent = android.graphics.Color.TRANSPARENT
+                val style = if (dark) SystemBarStyle.dark(transparent)
+                    else SystemBarStyle.light(transparent, transparent)
+                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
             }
             MaterialTheme(colorScheme = colors) { MainScreen(session) }
         }
@@ -82,35 +81,10 @@ class MainActivity : AppCompatActivity() {
         }
         LaunchedEffect(s.exportReady) { if (s.exportReady) { s.exportReady = false; save() } }
         val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { it?.let(s::open) }
-        fun install() {
-            val file = s.result ?: return
-            try {
-                val uri = FileProvider.getUriForFile(this,"$packageName.files", file)
-                startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri,mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
-            } catch (e: Exception) { s.error = e.message }
-        }
-        val permission = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-            if (Build.VERSION.SDK_INT < 26 || packageManager.canRequestPackageInstalls()) install()
-        }
-
-        Scaffold(topBar = {
+        Scaffold(containerColor = colors.background, topBar = {
             TopAppBar(title = { Text("AntiSplit N", fontSize = 22.sp) }, actions = {
                 IconButton(onClick = { settings = true }) { Icon(Icons.Outlined.Settings,stringResource(R.string.settings)) }
             })
-        }, bottomBar = {
-            Row(Modifier.fillMaxWidth().background(colors.surfaceContainer).navigationBarsPadding().height(64.dp).padding(end = 8.dp),
-                horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-                IconButton(enabled = s.options.logs && s.lines.isNotEmpty(), onClick = {
-                    getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("AntiSplit N",s.lines.joinToString("\n")))
-                    toast(R.string.copied)
-                }) { Icon(Icons.Outlined.ContentCopy,stringResource(R.string.copy)) }
-                IconButton(enabled = s.result != null && !s.busy, onClick = {
-                    if (Build.VERSION.SDK_INT >= 26 && !packageManager.canRequestPackageInstalls())
-                        permission.launch(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
-                    else install()
-                }) { Icon(Icons.Outlined.FileDownload,stringResource(R.string.install)) }
-                IconButton(enabled = s.result != null && !s.busy, onClick = { save() }) { Icon(Icons.Outlined.Save,stringResource(R.string.save)) }
-            }
         }) { insets ->
             Column(Modifier.fillMaxSize().padding(insets).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Surface(shape = RoundedCornerShape(24.dp), color = colors.surfaceContainerLow, shadowElevation = 1.dp) {

@@ -11,8 +11,8 @@ android {
         applicationId = "com.AntiSplitN.vip"
         minSdk = 24
         targetSdk = 35
-        versionCode = 235
-        versionName = "2.3.5"
+        versionCode = 236
+        versionName = "2.3.6"
         ndk { abiFilters += listOf("arm64-v8a") }
     }
     signingConfigs {
