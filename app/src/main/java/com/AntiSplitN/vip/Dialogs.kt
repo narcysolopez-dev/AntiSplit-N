@@ -1,8 +1,6 @@
 package com.AntiSplitN.vip
 
-import android.content.Intent
 import android.content.pm.ApplicationInfo
-import android.net.Uri
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -29,19 +27,19 @@ import kotlinx.coroutines.withContext
 @Composable
 fun SettingsDialog(s: Session, close: () -> Unit) {
     val o = s.options
-    val context = LocalContext.current
     var sub by rememberSaveable { mutableStateOf("") }
     Dialog(onDismissRequest = close) {
         Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
             Column(Modifier.fillMaxWidth().heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.66f).dp).padding(24.dp)) {
                 Text(stringResource(R.string.settings), style = MaterialTheme.typography.headlineSmall)
                 Column(Modifier.weight(1f, fill = false).padding(top = 12.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Theme", color = MaterialTheme.colorScheme.primary)
+                    Text("Theme", color = MaterialTheme.colorScheme.secondary)
                     Row(Modifier.fillMaxWidth(),horizontalArrangement = Arrangement.Center) {
                         val icons = listOf(Icons.Filled.LightMode, Icons.Filled.DarkMode, Icons.Filled.NightlightRound, Icons.Filled.BrightnessAuto)
                         val names = listOf(stringResource(R.string.light), stringResource(R.string.dark), "AMOLED Black", stringResource(R.string.system))
                         icons.forEachIndexed { i, icon ->
                             IconToggleButton(checked = o.theme == i, onCheckedChange = { s.update(o.copy(theme = i)) },
+                                colors = IconButtonDefaults.iconToggleButtonColors(checkedContentColor = MaterialTheme.colorScheme.onSecondaryContainer),
                                 modifier = Modifier.background(if (o.theme == i) MaterialTheme.colorScheme.secondaryContainer else androidx.compose.ui.graphics.Color.Transparent, CircleShape)) {
                                 Icon(icon,names[i])
                             }
@@ -58,9 +56,9 @@ fun SettingsDialog(s: Session, close: () -> Unit) {
                     SelectMenu(stringResource(R.string.save_method),listOf(R.string.ask,R.string.downloads),o.save) { s.update(o.copy(save = it)) }
                     SelectMenu("Select compression level", listOf(R.string.default_level,R.string.none,R.string.normal,R.string.maximum),o.compression) { s.update(o.copy(compression = it)) }
                     OutlinedTextField(o.suffix,{ s.update(o.copy(suffix = it)) },Modifier.fillMaxWidth(),singleLine = true,label = { Text(stringResource(R.string.suffix)) })
-                    listOf("Language","About").forEach { title -> OutlinedButton(onClick = { sub = title }, modifier = Modifier.fillMaxWidth()) { Text(title) } }
+                    listOf("Language","About").forEach { title -> OutlinedButton(colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.secondary), onClick = { sub = title }, modifier = Modifier.fillMaxWidth()) { Text(title) } }
                 }
-                TextButton(onClick = close, modifier = Modifier.align(Alignment.End).padding(top = 12.dp)) { Text(stringResource(R.string.close)) }
+                TextButton(colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.secondary), onClick = close, modifier = Modifier.align(Alignment.End).padding(top = 12.dp)) { Text(stringResource(R.string.close)) }
             }
         }
     }
@@ -74,11 +72,17 @@ fun SettingsDialog(s: Session, close: () -> Unit) {
                     Text(name,Modifier.padding(start = 12.dp))
                 }
             } }
-        },confirmButton = { TextButton(onClick = { sub = "" }) { Text(stringResource(R.string.close)) } })
+        },confirmButton = { TextButton(colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.secondary), onClick = { sub = "" }) { Text(stringResource(R.string.close)) } })
     }
     if (sub == "About") AlertDialog(onDismissRequest = { sub = "" },title = { Text("AntiSplit N") },
-        text = { Column { Text(BuildConfig.VERSION_NAME); Text("com.AntiSplitN.vip"); TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(repository))) }) { Text(repository) } } },
-        confirmButton = { TextButton(onClick = { sub = "" }) { Text(stringResource(R.string.close)) } })
+        text = {
+            Column {
+                Text(BuildConfig.VERSION_NAME)
+                Text(BuildConfig.APPLICATION_ID)
+                Text("By. Narc Lopez")
+            }
+        },
+        confirmButton = { TextButton(colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.secondary), onClick = { sub = "" }) { Text(stringResource(R.string.close)) } })
 }
 
 @Composable
@@ -124,7 +128,7 @@ fun InstalledDialog(onDismiss: () -> Unit, select: (ApplicationInfo) -> Unit) {
                 }
             } }
         }
-    },confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) } })
+    },confirmButton = { TextButton(colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.secondary), onClick = onDismiss) { Text(stringResource(R.string.close)) } })
 }
 
 @Composable
@@ -139,6 +143,6 @@ fun PartsDialog(s: Session) {
                 Text(p.label)
             }
         } }
-    },confirmButton = { TextButton(enabled = s.selected.count { it.split == null } == 1,onClick = s::combine) { Text(stringResource(R.string.merge)) } },
-        dismissButton = { TextButton(onClick = s::cancel) { Text(stringResource(R.string.close)) } })
+    },confirmButton = { TextButton(colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.secondary), enabled = s.selected.count { it.split == null } == 1,onClick = s::combine) { Text(stringResource(R.string.merge)) } },
+        dismissButton = { TextButton(colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.secondary), onClick = s::cancel) { Text(stringResource(R.string.close)) } })
 }

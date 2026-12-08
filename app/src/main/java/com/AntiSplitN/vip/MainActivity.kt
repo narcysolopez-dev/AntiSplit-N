@@ -23,6 +23,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.*
@@ -39,12 +40,27 @@ class MainActivity : AppCompatActivity() {
         setContent {
             val mode = session.options.theme
             val dark = mode == 1 || mode == 2 || (mode == 3 && isSystemInDarkTheme())
-            val colors = if (dark) darkColorScheme(primary = Color(0xffb7c4ff),
-                background = if (mode == 2) Color.Black else Color(0xff141319),
-                surface = if (mode == 2) Color.Black else Color(0xff141319))
-            else lightColorScheme(primary = Color(0xff4657ae), background = Color(0xfffdfbff),
-                surface = Color(0xfffdfbff), surfaceContainer = Color(0xffeeeaf5),
-                surfaceContainerLow = Color(0xfff6f4fc), surfaceContainerHigh = Color(0xffece8f3))
+            val purple = colorResource(R.color.brand_purple)
+            val background = if (mode == 2) Color.Black else Color(0xFF141319)
+            val colors = if (dark) {
+                darkColorScheme(
+                    primary = purple, onPrimary = Color.White, surfaceTint = purple,
+                    primaryContainer = Color(0xFF531281), onPrimaryContainer = Color(0xFFF0DBFF),
+                    secondary = Color(0xFFDCB6FF), secondaryContainer = Color(0xFF513663),
+                    onSecondaryContainer = Color(0xFFF0DBFF), inversePrimary = purple,
+                    background = background, surface = background
+                )
+            } else {
+                lightColorScheme(
+                    primary = purple, onPrimary = Color.White, surfaceTint = purple,
+                    primaryContainer = Color(0xFFF0DBFF), onPrimaryContainer = Color(0xFF30004F),
+                    secondary = purple, secondaryContainer = Color(0xFFF0DBFF),
+                    onSecondaryContainer = Color(0xFF30004F), inversePrimary = Color(0xFFDCB6FF),
+                    background = Color(0xFFFDFBFF), surface = Color(0xFFFDFBFF),
+                    surfaceContainer = Color(0xFFEEEAF5), surfaceContainerLow = Color(0xFFF6F4FC),
+                    surfaceContainerHigh = Color(0xFFECE8F3)
+                )
+            }
             LaunchedEffect(dark) {
                 val transparent = android.graphics.Color.TRANSPARENT
                 val style = if (dark) SystemBarStyle.dark(transparent)
@@ -92,7 +108,7 @@ class MainActivity : AppCompatActivity() {
                     Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         Text(stringResource(R.string.intro))
                         Button(onClick = { open.launch(arrayOf("*/*")) }, enabled = !s.busy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.pick)) }
-                        OutlinedButton(onClick = { apps = true }, enabled = !s.busy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.installed)) }
+                        OutlinedButton(colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.secondary), onClick = { apps = true }, enabled = !s.busy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.installed)) }
                     }
                 }
                 if (s.busy) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
@@ -109,8 +125,8 @@ class MainActivity : AppCompatActivity() {
         if (apps) InstalledDialog(onDismiss = { apps = false }) { apps = false; s.installed(it) }
         if (s.parts.isNotEmpty()) PartsDialog(s)
         s.error?.let { AlertDialog(onDismissRequest = { s.error = null },title = { Text(stringResource(R.string.error)) },
-            text = { Text(it) }, confirmButton = { TextButton(onClick = { s.error = null }) { Text(stringResource(R.string.close)) } }) }
+            text = { Text(it) }, confirmButton = { TextButton(colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.secondary), onClick = { s.error = null }) { Text(stringResource(R.string.close)) } }) }
         release?.let { tag -> AlertDialog(onDismissRequest = { release = null }, title = { Text(stringResource(R.string.update)) },text = { Text(tag) },
-            confirmButton = { TextButton(onClick = { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("$repository/releases/latest"))); release = null }) { Text(stringResource(R.string.open_release)) } }) }
+            confirmButton = { TextButton(colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.secondary), onClick = { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(latestReleaseUrl))); release = null }) { Text(stringResource(R.string.open_release)) } }) }
     }
 }

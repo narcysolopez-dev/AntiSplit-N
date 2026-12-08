@@ -18,7 +18,7 @@ import java.net.URL
 import java.util.UUID
 import org.json.JSONObject
 
-const val repository = "https://github.com/narcysolopez-dev/AntiSplit-N"
+const val latestReleaseUrl = "https://github.com/narcysolopez-dev/AntiSplit-N/releases/latest"
 data class Options(val theme: Int, val logs: Boolean, val choose: Boolean, val auto: Boolean,
     val sign: Boolean, val force: Boolean, val updates: Boolean, val save: Int, val compression: Int, val suffix: String)
 
