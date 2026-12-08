@@ -1,0 +1,47 @@
+name: Publicar AntiSplit N
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Preparar firma
+        env:
+          KEY: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.RELEASE_PASSWORD }}
+        run: |
+          set -eu
+          file="$RUNNER_TEMP/release.p12"
+          if [ -n "$KEY" ]; then
+            : "${PASSWORD:?Falta RELEASE_PASSWORD}"
+            printf '%s' "$KEY" | base64 -d > "$file"
+          else
+            PASSWORD=$(openssl rand -hex 32)
+            echo "::add-mask::$PASSWORD"
+            keytool -genkeypair -storetype PKCS12 -keystore "$file" -storepass "$PASSWORD" -alias release -keyalg RSA -keysize 3072 -validity 10000 -dname 'CN=AntiSplit N'
+          fi
+          echo "RELEASE_KEYSTORE=$file" >> "$GITHUB_ENV"
+          echo "RELEASE_PASSWORD=$PASSWORD" >> "$GITHUB_ENV"
+      - run: ./gradlew assembleRelease
+      - name: Verificar y nombrar APK
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk AntiSplit-N-v2.3.4.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose AntiSplit-N-v2.3.4.apk
+          stat -c '%s bytes' AntiSplit-N-v2.3.4.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v2.3.4-build-${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          files: AntiSplit-N-v2.3.4.apk
+          fail_on_unmatched_files: true

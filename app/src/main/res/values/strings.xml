@@ -1,0 +1,37 @@
+<resources>
+  <string name="intro">Seleccionar APK dividido para Combinar/AntiSplit</string>
+  <string name="installed">Seleccionar entre aplicaciones instaladas</string>
+  <string name="settings">Ajustes</string>
+  <string name="close">Cerrar</string>
+  <string name="logging">Habilitar registros</string>
+  <string name="choose">Mostrar diálogo que permite seleccionar qué divisiones incluir</string>
+  <string name="automatic">Seleccionar automáticamente divisiones para las especificaciones de tu dispositivo</string>
+  <string name="sign">Firmar el APK después de combinar</string>
+  <string name="force">Forzar combinación de divisiones inconsistentes (con versionCode o nombre de paquete diferentes)</string>
+  <string name="updates">Buscar actualizaciones automáticamente</string>
+  <string name="save_method">Método de guardado de archivos</string>
+  <string name="ask">Preguntar cada vez</string>
+  <string name="downloads">Guardar en carpeta Descargas</string>
+  <string name="default_level">valor por defecto</string>
+  <string name="none">Sin compresión (Más rápido)</string>
+  <string name="normal">Compresión normal</string>
+  <string name="maximum">Compresión máxima</string>
+  <string name="suffix">Sufijo</string>
+  <string name="system">Sistema</string>
+  <string name="search">Buscar aplicación</string>
+  <string name="merge">Combinar</string>
+  <string name="copy">Copiar registros</string>
+  <string name="copied">Registros copiados</string>
+  <string name="install">Instalar APK resultante</string>
+  <string name="save">Guardar APK</string>
+  <string name="saved">APK guardado</string>
+  <string name="error">Error</string>
+  <string name="select_parts">Seleccionar divisiones</string>
+  <string name="empty">Sin aplicaciones divididas</string>
+  <string name="permission">Se requiere permiso para guardar en Descargas.</string>
+  <string name="update">Actualización disponible</string>
+  <string name="open_release">Ver versión</string>
+  <string name="light">Claro</string>
+  <string name="dark">Oscuro</string>
+  <string name="pick">Select split APK</string>
+</resources>
