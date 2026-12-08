@@ -133,7 +133,7 @@ object MergeEngine {
         val signer = ApkSigner.SignerConfig.Builder(alias, key.privateKey, key.certificateChain.map { it as X509Certificate }).build()
         ApkSigner.Builder(listOf(signer)).setInputApk(unsigned).setOutputApk(output)
             .setMinSdkVersion(24).setV1SigningEnabled(true).setV2SigningEnabled(true).setV3SigningEnabled(true)
-            .setV4SigningEnabled(false).build().sign()
+            .setV4SigningEnabled(false).setLibraryPageAlignmentBytes(16384).build().sign()
         check(ApkVerifier.Builder(output).setMinCheckedPlatformVersion(24).build().verify().isVerified) { "Firma inválida." }
         return output
     }
@@ -162,10 +162,11 @@ object MergeEngine {
                         val align = if (native) 16384 else 4
                         val offset = counter.size + 30 + name.toByteArray(Charsets.UTF_8).size
                         if (offset % align != 0L) {
-                            val padding = ((align - (offset + 4) % align) % align).toInt()
+                            val padding = 2 + ((align - (offset + 6) % align) % align).toInt()
                             entry.extra = ByteArray(4 + padding).apply {
                                 this[0] = 0x35; this[1] = 0xD9.toByte()
                                 this[2] = padding.toByte(); this[3] = (padding shr 8).toByte()
+                                this[4] = align.toByte(); this[5] = (align shr 8).toByte()
                             }
                         }
                     }
