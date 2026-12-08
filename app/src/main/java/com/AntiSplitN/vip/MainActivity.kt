@@ -54,7 +54,7 @@ class MainActivity : AppCompatActivity() {
                 lightColorScheme(
                     primary = purple, onPrimary = Color.White, surfaceTint = purple,
                     primaryContainer = Color(0xFFF0DBFF), onPrimaryContainer = Color(0xFF30004F),
-                    secondary = purple, secondaryContainer = Color(0xFFF0DBFF),
+                    secondary = Color(0xFF901CEF), secondaryContainer = Color(0xFFF0DBFF),
                     onSecondaryContainer = Color(0xFF30004F), inversePrimary = Color(0xFFDCB6FF),
                     background = Color(0xFFFDFBFF), surface = Color(0xFFFDFBFF),
                     surfaceContainer = Color(0xFFEEEAF5), surfaceContainerLow = Color(0xFFF6F4FC),
