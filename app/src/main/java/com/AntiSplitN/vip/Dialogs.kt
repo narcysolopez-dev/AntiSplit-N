@@ -77,7 +77,7 @@ fun SettingsDialog(s: Session, close: () -> Unit) {
         },confirmButton = { TextButton(onClick = { sub = "" }) { Text(stringResource(R.string.close)) } })
     }
     if (sub == "About") AlertDialog(onDismissRequest = { sub = "" },title = { Text("AntiSplit N") },
-        text = { Column { Text("2.3.4"); Text("com.AntiSplitN.vip"); TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(repository))) }) { Text(repository) } } },
+        text = { Column { Text(BuildConfig.VERSION_NAME); Text("com.AntiSplitN.vip"); TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(repository))) }) { Text(repository) } } },
         confirmButton = { TextButton(onClick = { sub = "" }) { Text(stringResource(R.string.close)) } })
 }
 

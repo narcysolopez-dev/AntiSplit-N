@@ -79,7 +79,8 @@ class Session(app: Application) : AndroidViewModel(app) {
         selected = emptySet()
     }
     private fun fail(e: Exception) {
-        error = e.localizedMessage ?: e.javaClass.simpleName
+        error = generateSequence<Throwable>(e) { it.cause }
+            .joinToString("\n") { cause -> "${cause.javaClass.simpleName}: ${cause.message.orEmpty()}" }
         if (options.logs) lines += error.orEmpty()
         cancel()
         busy = false
@@ -94,7 +95,7 @@ class Session(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             try {
                 val file = withContext(Dispatchers.IO) {
-                    val built = MergeEngine.merge(input, opts.force, listOf(-1,0,1,9)[opts.compression], opts.sign, dir) { msg ->
+                    val built = MergeEngine.merge(context, input, opts.force, listOf(-1,0,1,9)[opts.compression], opts.sign, dir) { msg ->
                         if (opts.logs) android.os.Handler(android.os.Looper.getMainLooper()).post { if (options.logs) lines += msg }
                     }
                     val base = input.single { it.split == null }
@@ -162,7 +163,7 @@ class Session(app: Application) : AndroidViewModel(app) {
             if (connection.responseCode != 200) return@withContext null
             val tag = connection.inputStream.bufferedReader().use { JSONObject(it.readText()).getString("tag_name") }
             val version = tag.removePrefix("v").substringBefore('-').split('.').map { it.toInt() }
-            val installed = listOf(2,3,4)
+            val installed = BuildConfig.VERSION_NAME.split('.').map(String::toInt)
             val diff = (0..2).firstOrNull { version.getOrElse(it) { 0 } != installed[it] }
             tag.takeIf { diff != null && version.getOrElse(diff) { 0 } > installed[diff] }
         } catch (_: Exception) { null } finally { connection.disconnect() }

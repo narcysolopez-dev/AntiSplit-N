@@ -11,8 +11,8 @@ android {
         applicationId = "com.AntiSplitN.vip"
         minSdk = 24
         targetSdk = 35
-        versionCode = 234
-        versionName = "2.3.4"
+        versionCode = 235
+        versionName = "2.3.5"
         ndk { abiFilters += listOf("arm64-v8a") }
     }
     signingConfigs {
@@ -31,7 +31,11 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+    sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/mergeSigner/assets"))
     packaging { dex { useLegacyPackaging = false } }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -48,3 +52,20 @@ dependencies {
     implementation("com.android.tools.build:apksig:8.7.3")
     implementation(project(":arsc"))
 }
+
+// This distributable key signs merged APKs. The application release has its own key.
+val mergeKey = layout.buildDirectory.file("generated/mergeSigner/assets/antisplit.p12")
+val generateMergeSigner by tasks.registering(Exec::class) {
+    outputs.file(mergeKey)
+    val output = mergeKey.get().asFile
+    doFirst {
+        output.parentFile.mkdirs()
+        output.delete()
+    }
+    executable = "${System.getProperty("java.home")}/bin/keytool"
+    args("-J-Dkeystore.pkcs12.legacy", "-genkeypair", "-noprompt", "-storetype", "PKCS12",
+        "-keystore", output.absolutePath, "-alias", "antisplit", "-storepass", "antisplit",
+        "-keypass", "antisplit", "-keyalg", "RSA", "-keysize", "2048", "-sigalg", "SHA256withRSA",
+        "-validity", "10000", "-dname", "CN=AntiSplit N APK Merger")
+}
+tasks.named("preBuild") { dependsOn(generateMergeSigner) }

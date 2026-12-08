@@ -3,8 +3,6 @@ package com.AntiSplitN.vip
 import android.content.Context
 import android.net.Uri
 import android.os.Build
-import android.security.keystore.KeyGenParameterSpec
-import android.security.keystore.KeyProperties
 import com.android.apksig.ApkSigner
 import com.android.apksig.ApkVerifier
 import com.reandroid.apk.AndroidManifestBlockMerger
@@ -12,14 +10,13 @@ import com.reandroid.apk.ApkModule
 import com.reandroid.app.AndroidManifest
 import java.io.File
 import java.io.OutputStream
-import java.security.KeyPairGenerator
+import java.security.PrivateKey
 import java.security.KeyStore
 import java.security.MessageDigest
 import java.security.cert.X509Certificate
 import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
-import javax.security.auth.x500.X500Principal
 
 data class Part(val file: File, val label: String, val split: String?, val pkg: String, val version: Int)
 
@@ -73,7 +70,7 @@ object MergeEngine {
         }.toSet()
     }
 
-    fun merge(parts: List<Part>, force: Boolean, level: Int, sign: Boolean, dir: File, log: (String) -> Unit): File {
+    fun merge(context: Context, parts: List<Part>, force: Boolean, level: Int, sign: Boolean, dir: File, log: (String) -> Unit): File {
         val base = requireNotNull(parts.singleOrNull { it.split == null }) { "Selecciona exactamente un módulo base." }
         require(force || parts.all { it.pkg == base.pkg && it.version == base.version }) { "Paquetes o versiones incompatibles." }
         val modules = mutableListOf<ApkModule>()
@@ -119,23 +116,20 @@ object MergeEngine {
         if (!sign) return unsigned
         log("Firmando APK…")
         val output = File(dir, "signed.apk")
-        val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
-        val alias = "AntiSplitN-output"
-        if (!store.containsAlias(alias)) {
-            val generator = KeyPairGenerator.getInstance("RSA", "AndroidKeyStore")
-            val spec = KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_SIGN or KeyProperties.PURPOSE_VERIFY)
-                .setKeySize(2048).setDigests("SHA-256", "SHA-512").setSignaturePaddings("PKCS1")
-                .setCertificateSubject(X500Principal("CN=AntiSplit N")).build()
-            generator.initialize(spec)
-            generator.generateKeyPair()
-        }
-        val key = store.getEntry(alias, null) as KeyStore.PrivateKeyEntry
-        val signer = ApkSigner.SignerConfig.Builder(alias, key.privateKey, key.certificateChain.map { it as X509Certificate }).build()
+        context.assets.open("antisplit.p12").use { signApk(unsigned, output, it) }
+        return output
+    }
+
+    internal fun signApk(unsigned: File, output: File, asset: java.io.InputStream) {
+        val password = "antisplit".toCharArray()
+        val store = KeyStore.getInstance("PKCS12").apply { load(asset, password) }
+        val privateKey = store.getKey("antisplit", password) as PrivateKey
+        val certificate = store.getCertificate("antisplit") as X509Certificate
+        val signer = ApkSigner.SignerConfig.Builder("ANTISPLIT", privateKey, listOf(certificate)).build()
         ApkSigner.Builder(listOf(signer)).setInputApk(unsigned).setOutputApk(output)
             .setMinSdkVersion(24).setV1SigningEnabled(true).setV2SigningEnabled(true).setV3SigningEnabled(true)
             .setV4SigningEnabled(false).setLibraryPageAlignmentBytes(16384).build().sign()
         check(ApkVerifier.Builder(output).setMinCheckedPlatformVersion(24).build().verify().isVerified) { "Firma inválida." }
-        return output
     }
 
     private fun writeAligned(module: ApkModule, file: File, level: Int) {
