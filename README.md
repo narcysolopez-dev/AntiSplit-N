@@ -17,7 +17,14 @@
 
 ## Novedades en v2.3.7
 
-- Automatizar la versión y las notas de GitHub Releases
+✨ Características y Funciones
+
+📦 Conversión a APK único: Combina archivos divididos (.apks, .xapk, .apkm) en un solo .apk instalable.
+📲 Extracción desde apps instaladas: Selecciona cualquier app dividida de tu teléfono y expórtala como un único APK.
+💾 Opciones de guardado: Elige la carpeta de destino o pregunta antes de guardar cada archivo.
+⚙️ Compresión y nombre: Ajusta el nivel de compresión y personaliza el sufijo de salida (_antisplit).
+🎨 Interfaz adaptable: Soporte multi-idioma, modo claro/oscuro y búsqueda automática de actualizaciones.
+
 
 <!-- RELEASE_NOTES_END -->
 
