@@ -17,9 +17,7 @@
 
 ## Novedades en v2.3.7
 
-- **Tema morado en claro y oscuro.** El acento `#971FFD` identifica el botón principal, el interruptor activo y los textos de acciones como `Language`, `About` y `Cerrar`. Las barras del sistema adaptan sus iconos al tema. El diálogo `About` reúne la versión y el crédito del desarrollador.
-- **Controles de estabilidad.** Antes de combinar, AntiSplit N comprueba que haya un único APK base y que los módulos correspondan al mismo paquete y versión. Si falla el proceso, limpia el directorio temporal y muestra la causa del error. El último resultado correcto se conserva hasta completar otra combinación.
-- **Firma de producción verificable.** La publicación usa una clave fija. Antes de subir el APK, GitHub Actions verifica los esquemas de firma v1, v2 y v3 y compara la huella SHA-256 del certificado con la esperada. La aplicación también comprueba su certificado al arrancar.
+- Automatizar la versión y las notas de GitHub Releases
 
 <!-- RELEASE_NOTES_END -->
 
