@@ -4,11 +4,11 @@
   <p><strong>De un paquete dividido a un solo APK</strong></p>
   <p><em>Combina los módulos de un archivo .apks, .xapk o .apkm en un solo .apk instalable en Android. También puedes partir de una aplicación dividida que ya tengas instalada.</em></p>
   <p>
-    <img alt="Plataforma Android" src="https://img.shields.io/badge/Plataforma-Android-971FFD?style=flat">
+    <img alt="Plataforma Android" src="https://img.shields.io/badge/Plataforma-Android-4CAF50?style=flat">
     <img alt="Lenguaje Kotlin" src="https://img.shields.io/badge/Lenguaje-Kotlin-971FFD?style=flat">
-    <img alt="Versión v2.3.7" src="https://img.shields.io/badge/Versi%C3%B3n-v2.3.7-971FFD?style=flat">
-    <img alt="Arquitectura arm64-v8a" src="https://img.shields.io/badge/Arquitectura-arm64--v8a-971FFD?style=flat">
-    <img alt="By. Narc Lopez" src="https://img.shields.io/badge/By.-Narc%20Lopez-971FFD?style=flat">
+    <img alt="Versión v2.3.7" src="https://img.shields.io/badge/Versi%C3%B3n-v2.3.7-0288D1?style=flat">
+    <img alt="Arquitectura arm64-v8a" src="https://img.shields.io/badge/Arquitectura-arm64--v8a-E53935?style=flat">
+    <img alt="By. Narc Lopez" src="https://img.shields.io/badge/By.-Narc%20Lopez-F57C00?style=flat">
   </p>
   <p><a href="https://github.com/narcysolopez-dev/AntiSplit-N/releases/latest"><strong>Descargar la última versión</strong></a></p>
 </div>
