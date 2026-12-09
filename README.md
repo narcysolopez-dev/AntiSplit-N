@@ -6,18 +6,22 @@
   <p>
     <img alt="Plataforma Android" src="https://img.shields.io/badge/Plataforma-Android-4CAF50?style=flat">
     <img alt="Lenguaje Kotlin" src="https://img.shields.io/badge/Lenguaje-Kotlin-971FFD?style=flat">
-    <img alt="Versión v2.3.7" src="https://img.shields.io/badge/Versi%C3%B3n-v2.3.7-0288D1?style=flat">
+    <img alt="Última versión publicada" src="https://img.shields.io/github/v/release/narcysolopez-dev/AntiSplit-N?label=Versi%C3%B3n&color=0288D1">
     <img alt="Arquitectura arm64-v8a" src="https://img.shields.io/badge/Arquitectura-arm64--v8a-E53935?style=flat">
     <img alt="By. Narc Lopez" src="https://img.shields.io/badge/By.-Narc%20Lopez-F57C00?style=flat">
   </p>
   <p><a href="https://github.com/narcysolopez-dev/AntiSplit-N/releases/latest"><strong>Descargar la última versión</strong></a></p>
 </div>
 
+<!-- RELEASE_NOTES_START -->
+
 ## Novedades en v2.3.7
 
 - **Tema morado en claro y oscuro.** El acento `#971FFD` identifica el botón principal, el interruptor activo y los textos de acciones como `Language`, `About` y `Cerrar`. Las barras del sistema adaptan sus iconos al tema. El diálogo `About` reúne la versión y el crédito del desarrollador.
 - **Controles de estabilidad.** Antes de combinar, AntiSplit N comprueba que haya un único APK base y que los módulos correspondan al mismo paquete y versión. Si falla el proceso, limpia el directorio temporal y muestra la causa del error. El último resultado correcto se conserva hasta completar otra combinación.
 - **Firma de producción verificable.** La publicación usa una clave fija. Antes de subir el APK, GitHub Actions verifica los esquemas de firma v1, v2 y v3 y compara la huella SHA-256 del certificado con la esperada. La aplicación también comprueba su certificado al arrancar.
+
+<!-- RELEASE_NOTES_END -->
 
 ## Características principales
 
@@ -56,7 +60,7 @@
 
 ### Instalar desde GitHub Releases
 
-La versión **2.3.7** usa el identificador `com.AntiSplitN.vip`, requiere **Android 7.0 (API 24)** o posterior y configura la arquitectura **arm64-v8a**. En la publicación, abre **Assets**, descarga `AntiSplit-N-v2.3.7.apk` y ábrelo en el dispositivo. Si Android solicita autorización para instalar desde esa fuente, concédela al navegador o al gestor de archivos que usaste. [Abrir GitHub Releases](https://github.com/narcysolopez-dev/AntiSplit-N/releases/latest)
+AntiSplit N usa el identificador `com.AntiSplitN.vip`, requiere **Android 7.0 (API 24)** o posterior y configura la arquitectura **arm64-v8a**. En la publicación, abre **Assets**, descarga el archivo `AntiSplit-N-v<versión>.apk` y ábrelo en el dispositivo. Si Android solicita autorización para instalar desde esa fuente, concédela al navegador o al gestor de archivos que usaste. [Abrir GitHub Releases](https://github.com/narcysolopez-dev/AntiSplit-N/releases/latest)
 
 ### Compilar desde el código fuente
 
@@ -70,7 +74,7 @@ cd AntiSplit-N
 
 El APK de depuración se genera en `app/build/outputs/apk/debug/app-debug.apk`. Esta compilación sirve para verificar el proyecto. Al abrir la aplicación, incluso en modo de depuración, se exige el certificado esperado. Para usarla en el teléfono, descarga el APK oficial firmado.
 
-Para generar la edición de producción, el mantenedor configura `KEYSTORE_PATH`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` y `KEY_PASSWORD` para el almacén de claves de producción y ejecuta `./gradlew assembleRelease`. El flujo de GitHub Actions realiza la compilación, verifica la firma y publica el APK por cada envío a `main`. [Ver el flujo de publicación](.github/workflows/release.yml)
+Para generar la edición de producción, el mantenedor configura `KEYSTORE_PATH`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` y `KEY_PASSWORD` para el almacén de claves de producción y ejecuta `./gradlew assembleRelease`. El flujo de GitHub Actions realiza la compilación, verifica la firma y publica el APK cuando llega una versión nueva a `main`. [Ver el flujo de publicación](.github/workflows/release.yml)
 
 ## Créditos
 
