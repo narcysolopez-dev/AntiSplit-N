@@ -109,12 +109,17 @@ private fun SelectMenu(label: String, choices: List<Int>, selected: Int, change:
 fun InstalledDialog(action: Int, onDismiss: () -> Unit, select: (ApplicationInfo) -> Unit) {
     val pm = LocalContext.current.packageManager
     var query by rememberSaveable { mutableStateOf("") }
+    var includeSystem by rememberSaveable(action) { mutableStateOf(false) }
+    val extracting = action == R.string.extract
     val all by produceState<List<Pair<ApplicationInfo,String>>?>(null,pm,action) {
         value = withContext(Dispatchers.IO) {
-            val apps = if (action == R.string.extract) {
+            val apps = if (extracting) {
                 pm.getInstalledPackages(0).mapNotNull { pkg ->
                     pkg.applicationInfo?.takeIf { info ->
-                        info.splitSourceDirs.isNullOrEmpty() && pkg.splitNames.isNullOrEmpty()
+                        info.splitSourceDirs.isNullOrEmpty() && pkg.splitNames.isNullOrEmpty() &&
+                            !pkg.packageName.contains(".overlay", ignoreCase = true) &&
+                            !pkg.packageName.endsWith(".res", ignoreCase = true) &&
+                            pm.getLaunchIntentForPackage(pkg.packageName) != null
                     }
                 }
             } else {
@@ -126,8 +131,16 @@ fun InstalledDialog(action: Int, onDismiss: () -> Unit, select: (ApplicationInfo
     AlertDialog(onDismissRequest = onDismiss,title = { Text(stringResource(action)) }, text = {
         Column {
             OutlinedTextField(query,{ query = it },singleLine = true,label = { Text(stringResource(R.string.search)) })
-            val rows = all.orEmpty().filter { it.second.contains(query,true) || it.first.packageName.contains(query,true) }
-            if (all == null) LinearProgressIndicator() else if (rows.isEmpty()) Text(stringResource(R.string.empty))
+            if (extracting) {
+                Toggle(R.string.include_system, includeSystem) { includeSystem = it }
+            }
+            val rows = all.orEmpty().filter { (app, label) ->
+                val visible = !extracting || includeSystem ||
+                    (app.flags and ApplicationInfo.FLAG_SYSTEM) == 0 ||
+                    (app.flags and ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0
+                visible && (label.contains(query, true) || app.packageName.contains(query, true))
+            }
+            if (all == null) LinearProgressIndicator() else if (rows.isEmpty()) Text(stringResource(if (extracting) R.string.empty_extract else R.string.empty))
             LazyColumn(Modifier.heightIn(max = 420.dp)) { items(rows,key = { it.first.packageName }) { (app,name) ->
                 Row(Modifier.fillMaxWidth().clickable { select(app) }.padding(vertical = 8.dp),verticalAlignment = Alignment.CenterVertically) {
                     Image(remember(app) { app.loadIcon(pm).toBitmap(64,64).asImageBitmap() }, null, Modifier.size(36.dp))
