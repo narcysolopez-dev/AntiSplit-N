@@ -15,9 +15,9 @@
 
 <!-- RELEASE_NOTES_START -->
 
-## Novedades en v2.4.0
+## Novedades en v2.4.1
 
-- El selector de extracción muestra por defecto solo apps de usuario y añade las apps del sistema, incluidas las actualizadas, al activar «Incluir apps del sistema».
+- Ajustes ofrece Claro, Oscuro y Automático, migra AMOLED a Oscuro y muestra «Lenguaje» en español.
 
 <!-- RELEASE_NOTES_END -->
 
@@ -44,8 +44,8 @@
   - `Ajustes → Buscar actualizaciones automáticamente` consulta la versión publicada en GitHub Releases y permite abrirla cuando hay una versión posterior.
 
 - **Idioma y apariencia**
-  - `Ajustes → Language` permite elegir español, inglés o el idioma del sistema.
-  - `Ajustes → Theme` ofrece Claro, Oscuro, AMOLED Black y Sistema. Sistema es el ajuste inicial y sigue la apariencia de Android.
+  - `Ajustes → Lenguaje` permite elegir español, inglés o el idioma del sistema.
+  - `Ajustes → Theme` ofrece Claro, Oscuro y Sistema (automático). Sistema es el ajuste inicial y sigue la apariencia de Android.
 
 ## Cómo usar AntiSplit N
 

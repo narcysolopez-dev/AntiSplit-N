@@ -35,13 +35,16 @@ fun SettingsDialog(s: Session, close: () -> Unit) {
                 Column(Modifier.weight(1f, fill = false).padding(top = 12.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Theme", color = MaterialTheme.colorScheme.primary)
                     Row(Modifier.fillMaxWidth(),horizontalArrangement = Arrangement.Center) {
-                        val icons = listOf(Icons.Filled.LightMode, Icons.Filled.DarkMode, Icons.Filled.NightlightRound, Icons.Filled.BrightnessAuto)
-                        val names = listOf(stringResource(R.string.light), stringResource(R.string.dark), "AMOLED Black", stringResource(R.string.system))
-                        icons.forEachIndexed { i, icon ->
-                            IconToggleButton(checked = o.theme == i, onCheckedChange = { s.update(o.copy(theme = i)) },
+                        val themes = listOf(
+                            Triple(0, Icons.Filled.LightMode, R.string.light),
+                            Triple(1, Icons.Filled.DarkMode, R.string.dark),
+                            Triple(3, Icons.Filled.BrightnessAuto, R.string.system)
+                        )
+                        themes.forEach { (theme, icon, label) ->
+                            IconToggleButton(checked = o.theme == theme, onCheckedChange = { s.update(o.copy(theme = theme)) },
                                 colors = IconButtonDefaults.iconToggleButtonColors(checkedContentColor = MaterialTheme.colorScheme.onSecondaryContainer),
-                                modifier = Modifier.background(if (o.theme == i) MaterialTheme.colorScheme.secondaryContainer else androidx.compose.ui.graphics.Color.Transparent, CircleShape)) {
-                                Icon(icon,names[i])
+                                modifier = Modifier.background(if (o.theme == theme) MaterialTheme.colorScheme.secondaryContainer else androidx.compose.ui.graphics.Color.Transparent, CircleShape)) {
+                                Icon(icon, stringResource(label))
                             }
                         }
                     }
@@ -56,7 +59,7 @@ fun SettingsDialog(s: Session, close: () -> Unit) {
                     SelectMenu(stringResource(R.string.save_method),listOf(R.string.ask,R.string.downloads),o.save) { s.update(o.copy(save = it)) }
                     SelectMenu("Select compression level", listOf(R.string.default_level,R.string.none,R.string.normal,R.string.maximum),o.compression) { s.update(o.copy(compression = it)) }
                     OutlinedTextField(o.suffix,{ s.update(o.copy(suffix = it)) },Modifier.fillMaxWidth(),singleLine = true,label = { Text(stringResource(R.string.suffix)) })
-                    listOf("Language","About").forEach { title -> OutlinedButton(colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary), onClick = { sub = title }, modifier = Modifier.fillMaxWidth()) { Text(title) } }
+                    listOf("Language","About").forEach { title -> OutlinedButton(colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary), onClick = { sub = title }, modifier = Modifier.fillMaxWidth()) { Text(if (title == "Language") stringResource(R.string.language) else title) } }
                 }
                 TextButton(colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.primary), onClick = close, modifier = Modifier.align(Alignment.End).padding(top = 12.dp)) { Text(stringResource(R.string.close)) }
             }
@@ -64,7 +67,7 @@ fun SettingsDialog(s: Session, close: () -> Unit) {
     }
     if (sub == "Language") {
         val langs = listOf("" to stringResource(R.string.system), "es" to "Español","en" to "English")
-        AlertDialog(onDismissRequest = { sub = "" },title = { Text("Language") },text = {
+        AlertDialog(onDismissRequest = { sub = "" },title = { Text(stringResource(R.string.language)) },text = {
             Column { langs.forEach { (tag,name) ->
                 val select = { sub = ""; AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag)) }
                 Row(Modifier.fillMaxWidth().clickable(onClick = select).heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {

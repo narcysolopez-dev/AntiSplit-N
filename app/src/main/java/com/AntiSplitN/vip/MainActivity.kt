@@ -41,9 +41,9 @@ class MainActivity : AppCompatActivity() {
         val session = ViewModelProvider(this)[Session::class.java]
         setContent {
             val mode = session.options.theme
-            val dark = mode == 1 || mode == 2 || (mode == 3 && isSystemInDarkTheme())
+            val dark = mode == 1 || (mode == 3 && isSystemInDarkTheme())
             val purple = colorResource(R.color.brand_purple)
-            val background = if (mode == 2) Color.Black else Color(0xFF141319)
+            val background = Color(0xFF141319)
             val colors = if (dark) {
                 darkColorScheme(
                     primary = purple, onPrimary = Color.White, surfaceTint = purple,

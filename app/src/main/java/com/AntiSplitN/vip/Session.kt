@@ -22,7 +22,15 @@ class Session(app: Application) : AndroidViewModel(app) {
     val updater = ReleaseUpdater(app, viewModelScope)
     private val prefs = app.getSharedPreferences("options", Context.MODE_PRIVATE)
     private val context get() = getApplication<Application>()
-    var options by mutableStateOf(Options(prefs.getInt("theme",3), prefs.getBoolean("logs",true),
+    private fun loadTheme(): Int {
+        val saved = prefs.getInt("theme", 3)
+        if (saved != 2) return saved
+        // Migrate the retired AMOLED preference to standard dark.
+        prefs.edit().putInt("theme", 1).apply()
+        return 1
+    }
+
+    var options by mutableStateOf(Options(loadTheme(), prefs.getBoolean("logs",true),
         prefs.getBoolean("choose",false), prefs.getBoolean("auto",false), prefs.getBoolean("sign",true),
         prefs.getBoolean("force",false), prefs.getBoolean("updates",true), prefs.getInt("save",0),
         prefs.getInt("compression",0), prefs.getString("suffix","_antisplit")!!))
