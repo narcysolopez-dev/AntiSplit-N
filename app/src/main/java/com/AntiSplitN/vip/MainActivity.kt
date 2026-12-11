@@ -27,6 +27,8 @@ import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.*
+import androidx.core.content.FileProvider
+import androidx.lifecycle.withResumed
 import androidx.lifecycle.ViewModelProvider
 
 
@@ -77,8 +79,8 @@ class MainActivity : AppCompatActivity() {
         val colors = MaterialTheme.colorScheme
         var settings by rememberSaveable { mutableStateOf(false) }
         var picker by rememberSaveable { mutableStateOf<Int?>(null) }
-        var release by remember { mutableStateOf<String?>(null) }
-        LaunchedEffect(s.options.updates) { release = if (s.options.updates) s.newerRelease() else null }
+        val updater = s.updater
+        LaunchedEffect(Unit) { updater.checkOnLaunch(s.options.updates) }
         fun toast(id: Int) = Toast.makeText(this, id, Toast.LENGTH_SHORT).show()
         val create = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(mime)) { uri ->
             if (uri == null) s.endSave(R.string.save_cancelled) else s.saveTo(uri)
@@ -142,7 +144,50 @@ class MainActivity : AppCompatActivity() {
         if (s.parts.isNotEmpty()) PartsDialog(s)
         s.error?.let { AlertDialog(onDismissRequest = { s.error = null },title = { Text(stringResource(R.string.error)) },
             text = { Text(it) }, confirmButton = { TextButton(colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.primary), onClick = { s.error = null }) { Text(stringResource(R.string.close)) } }) }
-        release?.let { tag -> AlertDialog(onDismissRequest = { release = null }, title = { Text(stringResource(R.string.update)) },text = { Text(tag) },
-            confirmButton = { TextButton(colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.primary), onClick = { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(latestReleaseUrl))); release = null }) { Text(stringResource(R.string.open_release)) } }) }
+        updater.release?.let { release ->
+            UpdateDialog(release.tag, updater.progress, updater::dismiss, updater::download)
+        }
+        fun openRelease(page: String) {
+            try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(page))) }
+            catch (e: RuntimeException) { s.error = e.localizedMessage }
+        }
+        fun install(apk: java.io.File, page: String) {
+            try {
+                val uri = FileProvider.getUriForFile(this, "$packageName.files", apk)
+                startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, mime)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+            } catch (_: RuntimeException) { openRelease(page) }
+        }
+        var waitingApk by rememberSaveable { mutableStateOf<String?>(null) }
+        var waitingPage by rememberSaveable { mutableStateOf<String?>(null) }
+        val installPermission = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            val path = waitingApk
+            val page = waitingPage
+            waitingApk = null
+            waitingPage = null
+            if (Build.VERSION.SDK_INT >= 26 && packageManager.canRequestPackageInstalls() && path != null && page != null) {
+                install(java.io.File(path), page)
+            }
+        }
+        val destination = updater.destination
+        LaunchedEffect(destination) {
+            if (destination != null) lifecycle.withResumed {
+                updater.destination = null
+                val apk = destination.apk
+                if (apk == null) openRelease(destination.page)
+                else if (Build.VERSION.SDK_INT >= 26 && !packageManager.canRequestPackageInstalls()) {
+                    waitingApk = apk.path
+                    waitingPage = destination.page
+                    try {
+                        installPermission.launch(Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                            Uri.parse("package:$packageName")))
+                    } catch (_: RuntimeException) {
+                        waitingApk = null
+                        waitingPage = null
+                        openRelease(destination.page)
+                    }
+                } else install(apk, destination.page)
+            }
+        }
     }
 }

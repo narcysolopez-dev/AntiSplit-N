@@ -13,16 +13,13 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.*
 import java.io.File
-import java.net.HttpURLConnection
-import java.net.URL
 import java.util.UUID
-import org.json.JSONObject
 
-const val latestReleaseUrl = "https://github.com/narcysolopez-dev/AntiSplit-N/releases/latest"
 data class Options(val theme: Int, val logs: Boolean, val choose: Boolean, val auto: Boolean,
     val sign: Boolean, val force: Boolean, val updates: Boolean, val save: Int, val compression: Int, val suffix: String)
 
 class Session(app: Application) : AndroidViewModel(app) {
+    val updater = ReleaseUpdater(app, viewModelScope)
     private val prefs = app.getSharedPreferences("options", Context.MODE_PRIVATE)
     private val context get() = getApplication<Application>()
     var options by mutableStateOf(Options(prefs.getInt("theme",3), prefs.getBoolean("logs",true),
@@ -231,18 +228,4 @@ class Session(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    suspend fun newerRelease(): String? = withContext(Dispatchers.IO) {
-        val url = URL("https://api.github.com/repos/narcysolopez-dev/AntiSplit-N/releases/latest")
-        val connection = url.openConnection() as HttpURLConnection
-        try {
-            connection.connectTimeout = 6000
-            connection.readTimeout = 6000
-            if (connection.responseCode != 200) return@withContext null
-            val tag = connection.inputStream.bufferedReader().use { JSONObject(it.readText()).getString("tag_name") }
-            val version = tag.removePrefix("v").substringBefore('-').split('.').map { it.toInt() }
-            val installed = BuildConfig.VERSION_NAME.split('.').map(String::toInt)
-            val diff = (0..2).firstOrNull { version.getOrElse(it) { 0 } != installed[it] }
-            tag.takeIf { diff != null && version.getOrElse(diff) { 0 } > installed[diff] }
-        } catch (_: Exception) { null } finally { connection.disconnect() }
-    }
 }

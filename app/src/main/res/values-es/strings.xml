@@ -41,4 +41,8 @@
   <string name="pick">Seleccionar Archivo APKS</string>
   <string name="include_system">Incluir apps del sistema</string>
   <string name="empty_extract">No se encontraron apps de un solo APK</string>
+  <string name="new_version">Nueva versión %1$s</string>
+  <string name="new_features">Mejoras y nuevas funciones disponibles</string>
+  <string name="later">Más tarde</string>
+  <string name="update_now">Actualizar</string>
 </resources>
