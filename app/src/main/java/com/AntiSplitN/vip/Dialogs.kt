@@ -111,8 +111,16 @@ fun InstalledDialog(action: Int, onDismiss: () -> Unit, select: (ApplicationInfo
     var query by rememberSaveable { mutableStateOf("") }
     val all by produceState<List<Pair<ApplicationInfo,String>>?>(null,pm,action) {
         value = withContext(Dispatchers.IO) {
-            pm.getInstalledApplications(0).filter { action == R.string.extract || !it.splitSourceDirs.isNullOrEmpty() }
-                .map { it to it.loadLabel(pm).toString() }.sortedBy { it.second.lowercase() }
+            val apps = if (action == R.string.extract) {
+                pm.getInstalledPackages(0).mapNotNull { pkg ->
+                    pkg.applicationInfo?.takeIf { info ->
+                        info.splitSourceDirs.isNullOrEmpty() && pkg.splitNames.isNullOrEmpty()
+                    }
+                }
+            } else {
+                pm.getInstalledApplications(0).filter { !it.splitSourceDirs.isNullOrEmpty() }
+            }
+            apps.map { it to it.loadLabel(pm).toString() }.sortedBy { it.second.lowercase() }
         }
     }
     AlertDialog(onDismissRequest = onDismiss,title = { Text(stringResource(action)) }, text = {

@@ -1,5 +1,5 @@
 <resources>
-  <string name="intro">Seleccionar APK dividido para Combinar/AntiSplit</string>
+  <string name="intro">Seleccionar APKS dividido para Combinar/AntiSplit</string>
   <string name="installed">Seleccionar APKS instalados</string>
   <string name="extract">Extraer APK de apps instaladas</string>
   <string name="single_apk">APK estándar</string>

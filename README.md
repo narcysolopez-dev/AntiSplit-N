@@ -28,7 +28,7 @@
 - **Tres acciones en la pantalla principal**
   - `Inicio → Seleccionar Archivo APKS` abre el selector de archivos de Android. Admite contenedores ZIP con extensión `.apks`, `.xapk` o `.apkm` que incluyan módulos APK legibles. Si el archivo contiene APK en `splits/`, la aplicación da prioridad a esa carpeta. Los datos adicionales, como archivos OBB, quedan fuera de la combinación.
   - `Inicio → Seleccionar APKS instalados` muestra las aplicaciones que tienen divisiones. Puedes buscar por nombre o identificador de paquete y ver cuántas divisiones tiene cada una. La combinación utiliza el APK base y los módulos instalados en ese dispositivo.
-  - `Inicio → Extraer APK de apps instaladas` guarda el APK original como `NombreApp_vVersión.apk`, o usa el identificador de paquete si falta la versión. Respeta el método de guardado configurado. Si eliges una app dividida, el selector indica qué botón usar.
+  - `Inicio → Extraer APK de apps instaladas` guarda el APK original como `NombreApp_vVersión.apk`, o usa el identificador de paquete si falta la versión. Respeta el método de guardado configurado. La lista y la búsqueda muestran únicamente aplicaciones de un solo APK.
 
 - **Control de las divisiones**
   - En `Ajustes` puedes activar el diálogo de selección para revisar los módulos antes de combinar. El APK base es obligatorio.

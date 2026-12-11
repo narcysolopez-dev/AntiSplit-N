@@ -135,7 +135,7 @@ class Session(app: Application) : AndroidViewModel(app) {
                     val pm = context.packageManager
                     val pkg = pm.getPackageInfo(app.packageName, 0)
                     val info = requireNotNull(pkg.applicationInfo)
-                    require(info.splitSourceDirs.isNullOrEmpty()) { context.getString(R.string.use_split) }
+                    require(info.splitSourceDirs.isNullOrEmpty() && pkg.splitNames.isNullOrEmpty()) { context.getString(R.string.use_split) }
                     val source = File(info.sourceDir)
                     val version = pkg.versionName
                     val stem = if (version.isNullOrBlank()) pkg.packageName else "${info.loadLabel(pm)}_v$version"
