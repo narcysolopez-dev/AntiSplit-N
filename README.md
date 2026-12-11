@@ -15,11 +15,9 @@
 
 <!-- RELEASE_NOTES_START -->
 
-## Novedades en v2.3.8
+## Novedades en v2.3.9
 
-- Update README.md
-- Update README.md
-- Corrige compresión de APKs y extracción de librerías nativas (v2.3.8)
+- El botón principal muestra «Seleccionar Archivo APKS» en ambos idiomas
 
 <!-- RELEASE_NOTES_END -->
 
