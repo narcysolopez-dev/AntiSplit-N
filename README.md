@@ -15,9 +15,9 @@
 
 <!-- RELEASE_NOTES_START -->
 
-## Novedades en v2.4.1
+## Novedades en v2.4.2
 
-- Ajustes ofrece Claro, Oscuro y Automático, migra AMOLED a Oscuro y muestra «Lenguaje» en español.
+- Las actualizaciones abren directamente el instalador del sistema cuando está disponible y lo lanzan en una tarea independiente para poder volver a AntiSplit N con «Abrir».
 
 <!-- RELEASE_NOTES_END -->
 

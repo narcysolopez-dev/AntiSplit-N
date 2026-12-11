@@ -154,8 +154,16 @@ class MainActivity : AppCompatActivity() {
         fun install(apk: java.io.File, page: String) {
             try {
                 val uri = FileProvider.getUriForFile(this, "$packageName.files", apk)
-                startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, mime)
-                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+                val installIntent = Intent(Intent.ACTION_VIEW).setDataAndType(uri, mime)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                val installer = listOf("com.google.android.packageinstaller", "com.android.packageinstaller")
+                    .firstOrNull { candidate ->
+                        val targeted = Intent(installIntent).setPackage(candidate)
+                        val activity = packageManager.resolveActivity(targeted, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo
+                        activity?.packageName == candidate && activity.exported &&
+                            (activity.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0
+                    }
+                startActivity(installIntent.setPackage(installer))
             } catch (_: RuntimeException) { openRelease(page) }
         }
         var waitingApk by rememberSaveable { mutableStateOf<String?>(null) }
