@@ -20,6 +20,7 @@
 - El botón principal muestra «Seleccionar Archivo APKS» en ambos idiomas
 - Extraer APK originales de apps instaladas en v2.3.9 build 2
 - Build 3 (243): mostrar solo APK estándar al extraer y actualizar la cabecera a «Seleccionar APKS dividido para Combinar/AntiSplit»
+- Build 4 (244): filtrar aplicaciones extraíbles, incluir apps del sistema opcionalmente y traducir la pantalla principal
 
 <!-- RELEASE_NOTES_END -->
 
