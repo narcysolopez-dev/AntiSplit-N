@@ -33,5 +33,5 @@
   <string name="open_release">View release</string>
   <string name="light">Light</string>
   <string name="dark">Dark</string>
-  <string name="pick">Select split APK</string>
+  <string name="pick">Seleccionar Archivo APKS</string>
 </resources>

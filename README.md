@@ -26,7 +26,7 @@
 ## Características principales
 
 - **Dos formas de elegir el origen**
-  - `Inicio → Select split APK` abre el selector de archivos de Android. Admite contenedores ZIP con extensión `.apks`, `.xapk` o `.apkm` que incluyan módulos APK legibles. Si el archivo contiene APK en `splits/`, la aplicación da prioridad a esa carpeta. Los datos adicionales, como archivos OBB, quedan fuera de la combinación.
+  - `Inicio → Seleccionar Archivo APKS` abre el selector de archivos de Android. Admite contenedores ZIP con extensión `.apks`, `.xapk` o `.apkm` que incluyan módulos APK legibles. Si el archivo contiene APK en `splits/`, la aplicación da prioridad a esa carpeta. Los datos adicionales, como archivos OBB, quedan fuera de la combinación.
   - `Inicio → Seleccionar entre aplicaciones instaladas` muestra las aplicaciones que tienen divisiones. Puedes buscar por nombre o identificador de paquete y ver cuántas divisiones tiene cada una. La combinación utiliza el APK base y los módulos instalados en ese dispositivo.
 
 - **Control de las divisiones**
@@ -51,7 +51,7 @@
 ## Cómo usar AntiSplit N
 
 1. Abre **AntiSplit N**. Para obtener un APK instalable, deja activada la opción **Firmar el APK después de combinar**.
-2. Toca **Select split APK** y elige el archivo dividido. Si la aplicación ya está en tu teléfono, toca **Seleccionar entre aplicaciones instaladas**, búscala y selecciónala.
+2. Toca **Seleccionar Archivo APKS** y elige el archivo dividido. Si la aplicación ya está en tu teléfono, toca **Seleccionar entre aplicaciones instaladas**, búscala y selecciónala.
 3. Si activaste el diálogo de selección, conserva el APK base, marca las divisiones que necesitas y toca **Combinar**. Con los ajustes iniciales, la combinación comienza al elegir el origen.
 4. Al terminar, elige la ubicación en el selector de Android. Si configuraste el guardado automático, encontrarás el archivo en `Download/AntiSplit N/`.
 5. Para instalar el resultado, abre el archivo `.apk` desde el gestor de archivos y sigue las indicaciones del instalador de Android. La compatibilidad depende de los módulos que hayas incluido.
