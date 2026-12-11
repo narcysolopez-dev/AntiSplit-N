@@ -15,11 +15,11 @@
 
 <!-- RELEASE_NOTES_START -->
 
+## Novedades en v2.3.9
 
-## Novedades en v2.3.9 (build 2, código 242)
-
-- «Seleccionar Archivo APKS» combina archivos del almacenamiento y «Seleccionar APKS instalados» combina los módulos de una aplicación instalada.
-- «Extraer APK de apps instaladas» copia el APK original de una aplicación estándar con su firma intacta. El registro muestra el avance y el resultado del guardado.
+- El botón principal muestra «Seleccionar Archivo APKS» en ambos idiomas
+- Extraer APK originales de apps instaladas en v2.3.9 build 2
+- Build 3 (243): mostrar solo APK estándar al extraer y actualizar la cabecera a «Seleccionar APKS dividido para Combinar/AntiSplit»
 
 <!-- RELEASE_NOTES_END -->
 
