@@ -28,7 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.*
 import androidx.lifecycle.ViewModelProvider
-import kotlinx.coroutines.launch
+
 
 private const val mime = "application/vnd.android.package-archive"
 
@@ -74,27 +74,30 @@ class MainActivity : AppCompatActivity() {
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     private fun MainScreen(s: Session) {
-        val scope = rememberCoroutineScope()
         val colors = MaterialTheme.colorScheme
         var settings by rememberSaveable { mutableStateOf(false) }
-        var apps by rememberSaveable { mutableStateOf(false) }
+        var picker by rememberSaveable { mutableStateOf<Int?>(null) }
         var release by remember { mutableStateOf<String?>(null) }
         LaunchedEffect(s.options.updates) { release = if (s.options.updates) s.newerRelease() else null }
         fun toast(id: Int) = Toast.makeText(this, id, Toast.LENGTH_SHORT).show()
-        fun export(uri: Uri?) {
-            val file = s.result ?: return
-            scope.launch { try { s.export(uri,file); toast(R.string.saved) } catch (e: Exception) { s.error = e.message } }
+        val create = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(mime)) { uri ->
+            if (uri == null) s.endSave(R.string.save_cancelled) else s.saveTo(uri)
         }
-        val create = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(mime)) { if (it != null) export(it) }
         val storage = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-            if (it) export(null) else s.error = getString(R.string.permission)
+            if (it) s.saveTo(null) else {
+                s.endSave(R.string.permission)
+                s.error = getString(R.string.permission)
+            }
+        }
+        LaunchedEffect(s.saved) {
+            if (s.saved) { toast(R.string.saved); s.saved = false }
         }
         fun save() {
             val file = s.result ?: return
             if (s.options.save == 0) create.launch(file.name)
             else if (Build.VERSION.SDK_INT < 29 && checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED)
                 storage.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
-            else export(null)
+            else s.saveTo(null)
         }
         LaunchedEffect(s.exportReady) { if (s.exportReady) { s.exportReady = false; save() } }
         val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { it?.let(s::open) }
@@ -108,7 +111,15 @@ class MainActivity : AppCompatActivity() {
                     Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         Text(stringResource(R.string.intro))
                         Button(colors = ButtonDefaults.buttonColors(containerColor = colors.primary, contentColor = colors.onPrimary), onClick = { open.launch(arrayOf("*/*")) }, enabled = !s.busy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.pick)) }
-                        OutlinedButton(colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary), onClick = { apps = true }, enabled = !s.busy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.installed)) }
+                        for (action in listOf(R.string.installed, R.string.extract)) {
+                            OutlinedButton(
+                                onClick = { picker = action },
+                                enabled = !s.busy,
+                                border = BorderStroke(1.dp, colors.primary),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.primary),
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            ) { Text(stringResource(action)) }
+                        }
                     }
                 }
                 if (s.busy) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
@@ -122,7 +133,12 @@ class MainActivity : AppCompatActivity() {
             }
         }
         if (settings) SettingsDialog(s) { settings = false }
-        if (apps) InstalledDialog(onDismiss = { apps = false }) { apps = false; s.installed(it) }
+        picker?.let { action ->
+            InstalledDialog(action, onDismiss = { picker = null }) { app ->
+                picker = null
+                if (action == R.string.extract) s.extract(app) else s.installed(app)
+            }
+        }
         if (s.parts.isNotEmpty()) PartsDialog(s)
         s.error?.let { AlertDialog(onDismissRequest = { s.error = null },title = { Text(stringResource(R.string.error)) },
             text = { Text(it) }, confirmButton = { TextButton(colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.primary), onClick = { s.error = null }) { Text(stringResource(R.string.close)) } }) }

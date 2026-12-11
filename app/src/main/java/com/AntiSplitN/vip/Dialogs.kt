@@ -106,16 +106,16 @@ private fun SelectMenu(label: String, choices: List<Int>, selected: Int, change:
 }
 
 @Composable
-fun InstalledDialog(onDismiss: () -> Unit, select: (ApplicationInfo) -> Unit) {
+fun InstalledDialog(action: Int, onDismiss: () -> Unit, select: (ApplicationInfo) -> Unit) {
     val pm = LocalContext.current.packageManager
     var query by rememberSaveable { mutableStateOf("") }
-    val all by produceState<List<Pair<ApplicationInfo,String>>?>(null,pm) {
+    val all by produceState<List<Pair<ApplicationInfo,String>>?>(null,pm,action) {
         value = withContext(Dispatchers.IO) {
-            pm.getInstalledApplications(0).filter { !it.splitSourceDirs.isNullOrEmpty() }
+            pm.getInstalledApplications(0).filter { action == R.string.extract || !it.splitSourceDirs.isNullOrEmpty() }
                 .map { it to it.loadLabel(pm).toString() }.sortedBy { it.second.lowercase() }
         }
     }
-    AlertDialog(onDismissRequest = onDismiss,title = { Text(stringResource(R.string.installed)) }, text = {
+    AlertDialog(onDismissRequest = onDismiss,title = { Text(stringResource(action)) }, text = {
         Column {
             OutlinedTextField(query,{ query = it },singleLine = true,label = { Text(stringResource(R.string.search)) })
             val rows = all.orEmpty().filter { it.second.contains(query,true) || it.first.packageName.contains(query,true) }
@@ -123,7 +123,8 @@ fun InstalledDialog(onDismiss: () -> Unit, select: (ApplicationInfo) -> Unit) {
             LazyColumn(Modifier.heightIn(max = 420.dp)) { items(rows,key = { it.first.packageName }) { (app,name) ->
                 Row(Modifier.fillMaxWidth().clickable { select(app) }.padding(vertical = 8.dp),verticalAlignment = Alignment.CenterVertically) {
                     Image(remember(app) { app.loadIcon(pm).toBitmap(64,64).asImageBitmap() }, null, Modifier.size(36.dp))
-                    Column(Modifier.padding(start = 10.dp)) { Text(name); Text("${app.packageName} • ${app.splitSourceDirs.orEmpty().size} splits", style = MaterialTheme.typography.bodySmall) }
+                    Column(Modifier.padding(start = 10.dp)) { Text(name); val kind = if (app.splitSourceDirs.isNullOrEmpty()) stringResource(R.string.single_apk) else "${app.splitSourceDirs.orEmpty().size} splits"
+                        Text("${app.packageName} • $kind", style = MaterialTheme.typography.bodySmall) }
                 }
             } }
         }

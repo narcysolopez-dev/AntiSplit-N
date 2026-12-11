@@ -27,10 +27,14 @@ jobs:
           tag="v$version"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           if git show-ref --verify --quiet "refs/tags/$tag"; then
-            # Solo la ejecución original puede reintentar una publicación parcial.
             if [[ "$(git rev-list -1 "$tag")" != "$GITHUB_SHA" ]]; then
-              echo "La versión $tag ya tiene un tag."
-              exit 0
+              code_from_gradle() { sed -nE 's/^[[:space:]]*versionCode[[:space:]]*=[[:space:]]*([0-9]+).*/\1/p'; }
+              old=$(git show "$tag:app/build.gradle.kts" | code_from_gradle)
+              new=$(code_from_gradle < app/build.gradle.kts)
+              [[ "$new" =~ ^[0-9]+$ && "$old" =~ ^[0-9]+$ ]]
+              (( new > old )) || exit 0
+              git merge-base --is-ancestor "$tag" "$GITHUB_SHA"
+              echo "old_tag=$(git rev-parse "refs/tags/$tag")" >> "$GITHUB_OUTPUT"
             fi
           fi
           echo "publish=true" >> "$GITHUB_OUTPUT"
@@ -42,6 +46,9 @@ jobs:
             printf '## Novedades en %s\n\n' "$tag"
             git log --reverse --format='- %s' --invert-grep --grep='^docs(release):' "$range"
           } > "$RUNNER_TEMP/release-notes.md"
+          if [[ "$tag" == v2.3.9 && "$(sed -nE 's/^ *versionCode = ([0-9]+)$/\1/p' app/build.gradle.kts)" == 242 ]]; then
+            sed -n '/<!-- RELEASE_NOTES_START -->/,/<!-- RELEASE_NOTES_END -->/{ /<!-- RELEASE_NOTES_/!p; }' README.md > "$RUNNER_TEMP/release-notes.md"
+          fi
       - uses: actions/setup-java@v4
         if: steps.version.outputs.publish == 'true'
         with:
@@ -83,6 +90,12 @@ jobs:
           for scheme in v1 v2 v3; do
             grep -Eq "^Verified using $scheme scheme .*: true$" <<< "$report"
           done
+      - name: Actualizar el tag para el nuevo build verificado
+        if: steps.version.outputs.old_tag != ''
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          OLD_TAG: ${{ steps.version.outputs.old_tag }}
+        run: git push --force-with-lease="refs/tags/$TAG:$OLD_TAG" origin "$GITHUB_SHA:refs/tags/$TAG"
       - uses: softprops/action-gh-release@v2
         if: steps.version.outputs.publish == 'true'
         with:

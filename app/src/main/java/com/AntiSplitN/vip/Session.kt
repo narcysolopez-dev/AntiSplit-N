@@ -111,21 +111,96 @@ class Session(app: Application) : AndroidViewModel(app) {
                     check(built.renameTo(dest)) { "No se pudo guardar el APK." }
                     dest
                 }
-                val previous = result
-                result = file
-                prefs.edit().putString("result", file.path).apply()
-                previous?.parentFile?.deleteRecursively()
                 cancel()
-                busy = false
-                exportReady = true
+                readyToSave(file)
             } catch (e: Exception) { fail(e) }
         }
     }
 
-    suspend fun export(uri: Uri?, file: File) = withContext(Dispatchers.IO) {
+    private fun readyToSave(file: File) {
+        val previous = result
+        result = file
+        prefs.edit().putString("result", file.path).apply()
+        previous?.parentFile?.deleteRecursively()
+        exportReady = true
+    }
+
+    fun extract(app: ApplicationInfo) {
+        if (busy) return
+        busy = true
+        lines.clear()
+        viewModelScope.launch {
+            try {
+                val apk = withContext(Dispatchers.IO) {
+                    val pm = context.packageManager
+                    val pkg = pm.getPackageInfo(app.packageName, 0)
+                    val info = requireNotNull(pkg.applicationInfo)
+                    require(info.splitSourceDirs.isNullOrEmpty()) { context.getString(R.string.use_split) }
+                    val source = File(info.sourceDir)
+                    val version = pkg.versionName
+                    val stem = if (version.isNullOrBlank()) pkg.packageName else "${info.loadLabel(pm)}_v$version"
+                    val name = stem.replace(Regex("[^\\p{L}\\p{N}._ -]"), "_").take(60)
+                    val dest = File(context.filesDir, "results/${UUID.randomUUID()}/$name.apk")
+                    check(dest.parentFile!!.mkdirs())
+                    try {
+                        val size = source.length()
+                        check(size > 0)
+                        source.inputStream().use { input ->
+                            dest.outputStream().use { output ->
+                                val buffer = ByteArray(64 * 1024)
+                                var copied = 0L
+                                var last = -1
+                                while (true) {
+                                    val count = input.read(buffer)
+                                    if (count < 0) break
+                                    output.write(buffer, 0, count)
+                                    copied += count
+                                    val percent = (copied * 100 / size).toInt()
+                                    if (percent / 10 != last) {
+                                        last = percent / 10
+                                        withContext(Dispatchers.Main) {
+                                            if (options.logs) lines += context.getString(R.string.copy_progress, dest.name, percent)
+                                        }
+                                    }
+                                }
+                                check(copied == size)
+                            }
+                        }
+                        dest
+                    } catch (e: Exception) {
+                        dest.parentFile!!.deleteRecursively()
+                        throw e
+                    }
+                }
+                readyToSave(apk)
+            } catch (e: Exception) { fail(e) }
+        }
+    }
+
+    var saved by mutableStateOf(false)
+    fun endSave(message: Int) {
+        if (options.logs) lines += context.getString(message)
+        busy = false
+    }
+
+    fun saveTo(uri: Uri?) {
+        val file = result ?: return
+        busy = true
+        viewModelScope.launch {
+            try {
+                val destination = export(uri, file)
+                if (options.logs) lines += "${context.getString(R.string.saved)} • $destination"
+                saved = true
+                busy = false
+            } catch (e: Exception) { fail(e) }
+        }
+    }
+
+    private suspend fun export(uri: Uri?, file: File) = withContext(Dispatchers.IO) {
         val resolver = context.contentResolver
         if (uri != null) {
             requireNotNull(resolver.openOutputStream(uri,"wt")).use { out -> file.inputStream().use { it.copyTo(out) } }
+            uri.toString()
         } else if (Build.VERSION.SDK_INT >= 29) {
             val values = ContentValues().apply {
                 put(MediaStore.Downloads.DISPLAY_NAME, file.name)
@@ -139,6 +214,7 @@ class Session(app: Application) : AndroidViewModel(app) {
                 values.clear()
                 values.put(MediaStore.Downloads.IS_PENDING, 0)
                 check(resolver.update(dest, values, null, null) == 1)
+                dest.toString()
             } catch (e: Exception) { resolver.delete(dest,null,null); throw e }
         } else {
             val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "AntiSplit N")
@@ -150,6 +226,7 @@ class Session(app: Application) : AndroidViewModel(app) {
                 var i = 1
                 while (dest.exists()) dest = File(dir, "${file.nameWithoutExtension} (${i++}).apk")
                 check(temp.renameTo(dest))
+                dest.path
             } finally { temp.delete() }
         }
     }
