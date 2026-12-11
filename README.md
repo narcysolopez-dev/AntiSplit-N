@@ -15,15 +15,11 @@
 
 <!-- RELEASE_NOTES_START -->
 
-## Novedades en v2.3.7
-### ✨ Características y Funciones
+## Novedades en v2.3.8
 
-- 📦 **Conversión a APK único:** Combina archivos divididos (`.apks`, `.xapk`, `.apkm`) en un solo `.apk` instalable.
-- 📲 **Extracción desde apps instaladas:** Selecciona cualquier app dividida de tu teléfono y expórtala como un único APK.
-- 💾 **Opciones de guardado:** Elige la carpeta de destino o pregunta antes de guardar cada archivo.
-- ⚙️ **Compresión y nombre:** Ajusta el nivel de compresión y personaliza el sufijo de salida (`_antisplit`).
-- 🎨 **Interfaz adaptable:** Soporte multi-idioma, modo claro/oscuro y búsqueda automática de actualizaciones.
-- 
+- Update README.md
+- Update README.md
+- Corrige compresión de APKs y extracción de librerías nativas (v2.3.8)
 
 <!-- RELEASE_NOTES_END -->
 
