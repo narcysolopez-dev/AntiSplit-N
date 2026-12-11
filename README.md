@@ -15,6 +15,7 @@
 
 <!-- RELEASE_NOTES_START -->
 
+
 ## Novedades en v2.3.9 (build 2, código 242)
 
 - «Seleccionar Archivo APKS» combina archivos del almacenamiento y «Seleccionar APKS instalados» combina los módulos de una aplicación instalada.
