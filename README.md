@@ -15,13 +15,9 @@
 
 <!-- RELEASE_NOTES_START -->
 
-## Novedades en v2.3.9
+## Novedades en v2.4.0
 
-- El botón principal muestra «Seleccionar Archivo APKS» en ambos idiomas
-- Extraer APK originales de apps instaladas en v2.3.9 build 2
-- Build 3 (243): mostrar solo APK estándar al extraer y actualizar la cabecera a «Seleccionar APKS dividido para Combinar/AntiSplit»
-- Build 4 (244): filtrar aplicaciones extraíbles, incluir apps del sistema opcionalmente y traducir la pantalla principal
-- Build 5 (245): avisar al inicio de nuevas versiones y descargar el APK con progreso
+- El selector de extracción muestra por defecto solo apps de usuario y añade las apps del sistema, incluidas las actualizadas, al activar «Incluir apps del sistema».
 
 <!-- RELEASE_NOTES_END -->
 
@@ -30,7 +26,7 @@
 - **Tres acciones en la pantalla principal**
   - `Inicio → Seleccionar Archivo APKS` abre el selector de archivos de Android. Admite contenedores ZIP con extensión `.apks`, `.xapk` o `.apkm` que incluyan módulos APK legibles. Si el archivo contiene APK en `splits/`, la aplicación da prioridad a esa carpeta. Los datos adicionales, como archivos OBB, quedan fuera de la combinación.
   - `Inicio → Seleccionar APKS instalados` muestra las aplicaciones que tienen divisiones. Puedes buscar por nombre o identificador de paquete y ver cuántas divisiones tiene cada una. La combinación utiliza el APK base y los módulos instalados en ese dispositivo.
-  - `Inicio → Extraer APK de apps instaladas` guarda el APK original como `NombreApp_vVersión.apk`, o usa el identificador de paquete si falta la versión. Respeta el método de guardado configurado. La lista y la búsqueda muestran únicamente aplicaciones de un solo APK.
+  - `Inicio → Extraer APK de apps instaladas` guarda el APK original como `NombreApp_vVersión.apk`, o usa el identificador de paquete si falta la versión. Respeta el método de guardado configurado. La lista y la búsqueda muestran aplicaciones de un solo APK con actividad lanzable. Por defecto solo aparecen apps de usuario. «Incluir apps del sistema» incorpora de inmediato las preinstaladas y sus actualizaciones. Los overlays y paquetes de recursos quedan ocultos.
 
 - **Control de las divisiones**
   - En `Ajustes` puedes activar el diálogo de selección para revisar los módulos antes de combinar. El APK base es obligatorio.

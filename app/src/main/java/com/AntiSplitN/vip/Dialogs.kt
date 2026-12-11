@@ -109,7 +109,7 @@ private fun SelectMenu(label: String, choices: List<Int>, selected: Int, change:
 fun InstalledDialog(action: Int, onDismiss: () -> Unit, select: (ApplicationInfo) -> Unit) {
     val pm = LocalContext.current.packageManager
     var query by rememberSaveable { mutableStateOf("") }
-    var includeSystem by rememberSaveable(action) { mutableStateOf(false) }
+    var includeSystemApps by rememberSaveable(action) { mutableStateOf(false) }
     val extracting = action == R.string.extract
     val all by produceState<List<Pair<ApplicationInfo,String>>?>(null,pm,action) {
         value = withContext(Dispatchers.IO) {
@@ -132,12 +132,11 @@ fun InstalledDialog(action: Int, onDismiss: () -> Unit, select: (ApplicationInfo
         Column {
             OutlinedTextField(query,{ query = it },singleLine = true,label = { Text(stringResource(R.string.search)) })
             if (extracting) {
-                Toggle(R.string.include_system, includeSystem) { includeSystem = it }
+                Toggle(R.string.include_system, includeSystemApps) { includeSystemApps = it }
             }
             val rows = all.orEmpty().filter { (app, label) ->
-                val visible = !extracting || includeSystem ||
-                    (app.flags and ApplicationInfo.FLAG_SYSTEM) == 0 ||
-                    (app.flags and ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0
+                val visible = !extracting || includeSystemApps ||
+                    (app.flags and ApplicationInfo.FLAG_SYSTEM) == 0
                 visible && (label.contains(query, true) || app.packageName.contains(query, true))
             }
             if (all == null) LinearProgressIndicator() else if (rows.isEmpty()) Text(stringResource(if (extracting) R.string.empty_extract else R.string.empty))
