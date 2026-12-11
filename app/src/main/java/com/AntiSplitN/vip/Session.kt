@@ -95,7 +95,7 @@ class Session(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             try {
                 val file = withContext(Dispatchers.IO) {
-                    val built = MergeEngine.merge(context, input, opts.force, listOf(-1,0,1,9)[opts.compression], opts.sign, dir) { msg ->
+                    val built = MergeEngine.merge(context, input, opts.force, listOf(6,0,6,9)[opts.compression], opts.sign, dir) { msg ->
                         if (opts.logs) android.os.Handler(android.os.Looper.getMainLooper()).post { if (options.logs) lines += msg }
                     }
                     val base = input.single { it.split == null }

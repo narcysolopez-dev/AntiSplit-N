@@ -105,6 +105,7 @@ object MergeEngine {
                 manifests.sanitize(result)
                 val manifest = result.androidManifest
                 manifest.getNamedElement(AndroidManifest.PATH_APPLICATION_META_DATA, "com.android.vending.splits")?.removeSelf()
+                manifest.setExtractNativeLibs(true)
                 result.refreshManifest()
                 if (result.hasTableBlock()) result.refreshTable()
                 log("Guardando…")
@@ -141,14 +142,15 @@ object MergeEngine {
                 override fun write(b: ByteArray, off: Int, len: Int) { stream.write(b, off, len); size += len }
             }
             ZipOutputStream(counter).use { zip ->
-                zip.setLevel(level)
+                val compression = if (level == -1) 6 else level
+                zip.setLevel(compression)
                 for (source in module.inputSources.sortedBy { it.alias }) {
                     val name = source.alias
                     if (signature.matches(name)) continue
                     val entry = ZipEntry(name)
                     entry.time = 1_000_000_000_000L
                     val native = name.startsWith("lib/") && name.endsWith(".so")
-                    if (native || name == "resources.arsc" || level == 0 || (level == -1 && source.isUncompressed)) {
+                    if (name == "resources.arsc" || compression == 0) {
                         entry.method = ZipEntry.STORED
                         entry.size = source.length
                         entry.compressedSize = entry.size
@@ -163,6 +165,8 @@ object MergeEngine {
                                 this[4] = align.toByte(); this[5] = (align shr 8).toByte()
                             }
                         }
+                    } else {
+                        entry.method = ZipEntry.DEFLATED
                     }
                     zip.putNextEntry(entry)
                     source.write(zip)
